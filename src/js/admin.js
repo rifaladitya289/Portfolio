@@ -84,6 +84,10 @@ function resetItemForm() {
   $("#itemPublished").checked = false;
 }
 $("#itemCancelButton").addEventListener("click", resetItemForm);
+$("#newItemButton").addEventListener("click", () => {
+  resetItemForm();
+  $("#itemEditor").scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 function renderItems() {
   const list = $("#itemList");
