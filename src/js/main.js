@@ -110,6 +110,23 @@ document.documentElement.style.setProperty("--topo-l",topo("#d3d9e6"));
   })).observe(stage);
 })();
 
+// ---------- Decorative background video: conserve mobile data and respect reduced motion ----------
+(function(){
+  const video=$("#studioBackground");
+  if(!video)return;
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const compact=window.matchMedia("(max-width: 760px)").matches;
+  const saveData=Boolean(navigator.connection&&navigator.connection.saveData);
+  if(reduced||compact||saveData){
+    video.pause();
+    video.removeAttribute("autoplay");
+    video.preload="none";
+    const source=video.querySelector("source");
+    if(source)source.removeAttribute("src");
+    video.load();
+  }
+})();
+
 // ---------- Parallax hero ----------
 const layers=document.querySelectorAll(".layer, .vid");
 function parallax(){const z=parseFloat(document.documentElement.style.zoom)||1,y=scrollY/z;layers.forEach(l=>l.style.transform=`translateY(${y*l.dataset.s}px)`)}
