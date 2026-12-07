@@ -1458,3 +1458,100 @@ body{overflow-x:hidden;overflow-y:visible;min-height:100vh}
 @media(prefers-reduced-motion:reduce){
   .folder,.folder .peek,.folder .front{transition:none!important}
 }
+
+
+/* FINAL FOLDER CLEANUP — remove stacked folder layers without removing previews. */
+#about .folder{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:visible!important;
+  transform:none;
+  filter:none;
+}
+#about .folder::before,
+#about .folder::after,
+#about .folder>.back{
+  display:none!important;
+  content:none!important;
+}
+#about .folder>.peek{
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  overflow:hidden!important;
+  border:1px solid rgba(201,167,123,.28)!important;
+  border-radius:7px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(8,10,14,.86))!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.2)!important;
+  transform:none!important;
+}
+#about .folder-preview{
+  position:absolute!important;
+  inset:10px 10px 54px!important;
+  display:block!important;
+  transform:none!important;
+}
+#about .folder-preview-screen{
+  position:relative!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  border:1px solid rgba(201,167,123,.2)!important;
+  border-radius:3px!important;
+  box-shadow:none!important;
+  animation:none!important;
+}
+#about .folder-preview-caption{display:none!important}
+#about .folder>.front{
+  position:absolute!important;
+  inset:auto 0 0!important;
+  z-index:2!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:9px!important;
+  width:auto!important;
+  min-height:48px!important;
+  padding:10px 13px 0!important;
+  background:linear-gradient(180deg,transparent,rgba(7,9,13,.96) 38%)!important;
+  transform:none!important;
+}
+#about .folder>.front::before{
+  left:13px!important;
+  top:auto!important;
+  bottom:34px!important;
+}
+#about .folder:hover,
+#about .folder:focus-visible,
+#about .folder.is-opening{
+  transform:translateY(-3px)!important;
+  filter:drop-shadow(0 12px 22px rgba(0,0,0,.2))!important;
+}
+#about .folder:hover>.peek,
+#about .folder:focus-visible>.peek,
+#about .folder.is-opening>.peek{
+  transform:none!important;
+  border-color:rgba(201,167,123,.62)!important;
+}
+@media(max-width:760px){
+  #about .folders{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    gap:14px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+  }
+  #about .folders>.folder{
+    flex:0 0 min(82vw,360px)!important;
+    width:min(82vw,360px)!important;
+    min-width:min(82vw,360px)!important;
+    min-height:180px!important;
+  }
+  #about .folder-preview{inset:9px 9px 50px!important}
+  #about .folder>.front{min-height:44px!important;padding:9px 11px 0!important}
+  #about .folder>.front::before{left:11px!important;bottom:31px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #about .folder,#about .folder>.peek{transition:none!important}
+}
