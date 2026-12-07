@@ -49,6 +49,10 @@
   function reveal(root){
     if(reduce){root.querySelectorAll(".gs-reveal").forEach(el=>el.classList.add("gs-visible"));return;}
     if(!observer){
+      if(!("IntersectionObserver" in window)){
+        root.querySelectorAll(".gs-reveal").forEach(el=>el.classList.add("gs-visible"));
+        return;
+      }
       observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
         if(!entry.isIntersecting)return;
         entry.target.classList.add("gs-visible");
