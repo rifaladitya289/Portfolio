@@ -159,27 +159,27 @@
         <h2>Tell me about<br>your <em>idea.</em></h2>
         <p class="contact-card-copy">A few details will give me a clear sense of what you have in mind.</p>
         <form id="msgForm" class="contact-form" novalidate>
-          <div class="contact-progress" aria-label="Form completion"><span id="contactProgress"></span></div><p class="contact-progress-label" id="contactProgressLabel">0% completed</p>
+          <div class="contact-progress" role="progressbar" aria-label="Form completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="contactProgress"></span></div><p class="contact-progress-label" id="contactProgressLabel">0% completed</p>
           <label class="contact-field"><span>YOUR NAME</span><input type="text" name="n" placeholder="Your name" autocomplete="name" required></label>
           <label class="contact-field"><span>EMAIL ADDRESS</span><input type="email" name="e" placeholder="nama@email.com" autocomplete="email" required></label>
           <label class="contact-field"><span>MESSAGE</span><textarea name="m" placeholder="Tell me what you're working on or what you'd like to discuss..." rows="4" required></textarea></label>
-          <div class="contact-submit-row"><small>This form is a visual contact draft and is not connected to email yet.</small><button class="contact-send" type="submit"><span>Send message</span><i>↗</i></button></div>
+          <div class="contact-submit-row"><small>This form is a visual contact draft and is not connected to email yet.</small><button class="contact-send" type="submit"><span>Review message</span><i>↗</i></button></div>
           <p class="contact-feedback" id="msgFeedback" aria-live="polite"></p>
         </form>
       </div>
       <div class="contact-lower">
-        <div class="contact-note"><span>ALSO, LEAVE A NOTE</span><p>Leave a thought about the work or the experience.</p></div>
+        <div class="contact-note"><span>LEAVE A NOTE</span><p>Save a note locally in this browser. It will not be shared publicly.</p></div>
         <details class="contact-comment">
-          <summary><span>Write a public comment</span><i>＋</i></summary>
+          <summary><span>Leave a local note</span><i>＋</i></summary>
           <form id="cmtForm" class="contact-comment-form">
-            <label class="contact-field"><span>NAME</span><input type="text" name="n" placeholder="Your name" required></label>
-            <label class="contact-field"><span>COMMENT</span><textarea name="c" placeholder="Write your comment..." rows="3" required></textarea></label>
+            <label class="contact-field"><span>NAME</span><input type="text" name="n" placeholder="Your name" maxlength="48" autocomplete="name" required></label>
+            <label class="contact-field"><span>COMMENT</span><textarea name="c" placeholder="Write your comment..." rows="3" maxlength="600" required></textarea></label>
             <div class="contact-field"><span>PROFILE PHOTO (OPTIONAL)</span><label class="file"><input type="file" name="p" accept="image/*"><span id="fname">Choose Profile Photo</span></label></div>
-            <small class="hintf">Maximum file size: 1 MB</small>
-            <button class="contact-send contact-send-small" type="submit"><span>Post comment</span><i>↗</i></button>
+            <small class="hintf">Maximum file size: 1 MB. Notes stay in this browser and are not published.</small>
+            <button class="contact-send contact-send-small" type="submit"><span>Save note</span><i>↗</i></button><p class="contact-feedback" id="cmtFeedback" aria-live="polite"></p>
           </form>
         </details>
-        <div class="contact-comments"><h3>COMMUNITY NOTES <span id="cn">0</span></h3><div class="clist" id="cmts"></div></div>
+        <div class="contact-comments"><h3>LOCAL NOTES <span id="cn">0</span></h3><div class="clist" id="cmts"></div></div>
       </div>
     </div>
   </div>
