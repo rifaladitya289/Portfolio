@@ -296,55 +296,56 @@ const $lb=$("#lb");
 })();
 function openLb(item){window.stxOpenPortfolioDetail?.(item)}
 function closeLb(){$lb.classList.remove("on");document.body.classList.remove("portfolio-modal-open")}
-let collectionRails=[],collectionRailFrame=0,collectionRailLast=0;
+/* Infinite collection lanes: CSS-driven loop with native manual scrolling. */
 function setCollectionRail(container){
-  collectionRails=[];
   if(!container)return;
-  const rows=[...container.querySelectorAll(".marquee-window")];
-  rows.forEach((row,index)=>{
+  container.querySelectorAll(".marquee-window").forEach(row=>{
     const track=row.querySelector(".marquee-track");
     const group=track?.querySelector(".marquee-group");
     if(!track||!group)return;
     track.querySelector(".marquee-group--clone")?.remove();
-    if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
-      const clone=group.cloneNode(true);
-      clone.classList.add("marquee-group--clone");
-      clone.setAttribute("aria-hidden","true");
-      clone.querySelectorAll("a,button").forEach(el=>{el.removeAttribute("href");el.tabIndex=-1});
-      track.append(clone);
-    }
-    const direction=row.dataset.direction==="right"?-1:1;
-    row.scrollLeft=direction<0?group.scrollWidth:0;
-    const state={row,group,direction,resumeAt:0,hovered:false};
-    collectionRails.push(state);
-    const pauseFor=(ms=3000)=>{state.resumeAt=performance.now()+ms;row.classList.add("is-paused")};
-    row.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){state.hovered=true;row.classList.add("is-paused")}});
-    row.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){state.hovered=false;pauseFor(3000)}});
-    row.addEventListener("pointerdown",()=>pauseFor(3000),{passive:true});
-    row.addEventListener("pointermove",()=>pauseFor(3000),{passive:true});
-    row.addEventListener("wheel",()=>pauseFor(3000),{passive:true});
-    row.addEventListener("touchstart",()=>pauseFor(3000),{passive:true});
-    row.addEventListener("touchmove",()=>pauseFor(3000),{passive:true});
-  });
-  collectionRailLast=0;
-  if(!collectionRailFrame)collectionRailFrame=requestAnimationFrame(animateCollectionRail);
-}
-function animateCollectionRail(now){
-  const elapsed=collectionRailLast?Math.min(now-collectionRailLast,40):16;
-  if(!document.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-    collectionRails.forEach(state=>{
-      const {row,group,direction}=state;
-      if(state.hovered||now<state.resumeAt)return;
-      row.classList.remove("is-paused");
-      const width=group.scrollWidth;
-      if(width<=row.clientWidth)return;
-      row.scrollLeft+=direction*elapsed*.022;
-      if(direction>0&&row.scrollLeft>=width)row.scrollLeft-=width;
-      else if(direction<0&&row.scrollLeft<=0)row.scrollLeft+=width;
+    const clone=group.cloneNode(true);
+    clone.classList.add("marquee-group--clone");
+    clone.setAttribute("aria-hidden","true");
+    clone.querySelectorAll("a,button").forEach(el=>{
+      el.removeAttribute("href");
+      el.tabIndex=-1;
     });
-  }
-  collectionRailLast=now;
-  collectionRailFrame=requestAnimationFrame(animateCollectionRail);
+    track.append(clone);
+    row.classList.toggle("is-moving-right",row.dataset.direction==="right");
+    row.classList.toggle("is-moving-left",row.dataset.direction!=="right");
+    let resumeTimer=0,hovering=false;
+    const pause=()=>{
+      row.classList.add("is-paused");
+      if(resumeTimer)clearTimeout(resumeTimer);
+      resumeTimer=0;
+    };
+    const resume=()=>{
+      if(resumeTimer)clearTimeout(resumeTimer);
+      resumeTimer=setTimeout(()=>{
+        row.scrollTo({left:0,behavior:"smooth"});
+        setTimeout(()=>{
+          if(!hovering)row.classList.remove("is-paused");
+        },380);
+      },3000);
+    };
+    row.addEventListener("pointerenter",e=>{
+      if(e.pointerType==="mouse"){hovering=true;pause()}
+    });
+    row.addEventListener("pointerleave",e=>{
+      if(e.pointerType==="mouse"){hovering=false;resume()}
+    });
+    row.addEventListener("pointerdown",pause,{passive:true});
+    row.addEventListener("pointerup",resume,{passive:true});
+    row.addEventListener("pointercancel",resume,{passive:true});
+    row.addEventListener("touchstart",pause,{passive:true});
+    row.addEventListener("touchend",resume,{passive:true});
+    row.addEventListener("touchcancel",resume,{passive:true});
+    row.addEventListener("wheel",()=>{pause();resume()},{passive:true});
+    row.addEventListener("scroll",()=>{
+      if(row.classList.contains("is-paused"))resume();
+    },{passive:true});
+  });
 }
 let cur="projects";
 function showTab(k){
