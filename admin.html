@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#08090b">
 <meta name="robots" content="noindex,nofollow">
 <title>Admin · Gallagher's Studio Portfolio</title>
-<link rel="stylesheet" href="src/css/admin.css?v=admin-dashboard-v3">
+<link rel="stylesheet" href="src/css/admin.css?v=admin-dashboard-v4">
 </head>
 <body>
 <header class="admin-top">
@@ -52,6 +52,7 @@
       <button class="admin-tab" type="button" data-panel="overviewPanel" aria-selected="true">Overview</button>
       <button class="admin-tab" type="button" data-panel="contentPanel" aria-selected="false">Portfolio content</button>
       <button class="admin-tab" type="button" data-panel="messagesPanel" aria-selected="false">Contact inbox</button>
+      <button class="admin-tab" type="button" data-panel="settingsPanel" aria-selected="false">Website settings</button>
     </nav>
     <p class="feedback" id="appFeedback" role="status" aria-live="polite"></p>
 
@@ -59,6 +60,7 @@
       <div class="admin-grid">
         <div class="surface"><span class="eyebrow">01 / CONTENT</span><h3>Portfolio collection</h3><p style="color:var(--muted);font-size:11px">Create, edit, publish, or unpublish work shown in the Projects, Designs, and Showcase collections. Drafts remain hidden from visitors.</p><button class="admin-button primary" type="button" data-open-panel="contentPanel">Manage content ↗</button></div>
         <div class="surface"><span class="eyebrow">02 / MESSAGES</span><h3>Contact inbox</h3><p style="color:var(--muted);font-size:11px">Review messages submitted through the portfolio contact form and update their status. Reply opens your email app.</p><button class="admin-button" type="button" data-open-panel="messagesPanel">Open inbox ↗</button></div>
+        <div class="surface"><span class="eyebrow">03 / CONFIGURATION</span><h3>Website settings</h3><p style="color:var(--muted);font-size:11px">Manage site identity, contact details, and social profile links from this workspace.</p><button class="admin-button" type="button" data-open-panel="settingsPanel">Manage settings ↗</button></div>
       </div>
     </section>
 
@@ -90,6 +92,34 @@
     <section class="admin-panel" id="messagesPanel">
       <div class="panel-head"><div><h2>Contact inbox</h2><p>Newest messages appear first.</p></div><span class="eyebrow">PRIVATE MESSAGES</span></div>
       <div class="message-list" id="messageList"><div class="empty">Loading...</div></div>
+    </section>
+
+    <section class="admin-panel" id="settingsPanel">
+      <div class="panel-head"><div><h2>Website settings</h2><p>Update key website information without editing the source files.</p></div><span class="eyebrow">PUBLIC SITE CONFIGURATION</span></div>
+      <form class="surface settings-form" id="settingsForm">
+        <div class="settings-section">
+          <span class="eyebrow">01 / IDENTITY</span>
+          <div class="field"><label for="settingSiteTitle">Website title</label><input id="settingSiteTitle" data-setting-key="site_title" maxlength="100" placeholder="Portfolio"></div>
+          <div class="field"><label for="settingTagline">Tagline</label><input id="settingTagline" data-setting-key="site_tagline" maxlength="180" placeholder="A short introduction"></div>
+          <div class="field"><label for="settingDescription">Website description</label><textarea id="settingDescription" data-setting-key="site_description" maxlength="300" placeholder="A brief description of this portfolio."></textarea></div>
+        </div>
+        <div class="settings-section">
+          <span class="eyebrow">02 / CONTACT</span>
+          <div class="field"><label for="settingContactEmail">Contact email</label><input id="settingContactEmail" data-setting-key="contact_email" type="email" placeholder="hello@example.com"></div>
+        </div>
+        <div class="settings-section">
+          <span class="eyebrow">03 / SOCIAL LINKS</span>
+          <div class="field"><label for="settingInstagram">Instagram URL</label><input id="settingInstagram" data-setting-key="instagram_url" type="url" placeholder="https://instagram.com/..."></div>
+          <div class="field"><label for="settingTikTok">TikTok URL</label><input id="settingTikTok" data-setting-key="tiktok_url" type="url" placeholder="https://tiktok.com/@..."></div>
+        </div>
+        <div class="settings-section">
+          <span class="eyebrow">04 / FOOTER</span>
+          <div class="field"><label for="settingFooterText">Footer note</label><input id="settingFooterText" data-setting-key="footer_text" maxlength="180" placeholder="A short footer note"></div>
+        </div>
+        <div class="editor-actions"><button class="admin-button primary" id="saveSettingsButton" type="submit">Save settings</button></div>
+        <p class="feedback" id="settingsFeedback" role="status" aria-live="polite"></p>
+        <p class="settings-note">These values are stored in Supabase. They will affect the public website after the public pages are connected to read these settings.</p>
+      </form>
     </section>
   </section>
 </main>
