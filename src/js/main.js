@@ -434,8 +434,7 @@ showTab("projects");
   if(!drag||drag.id!==e.pointerId)return;
   const row=drag.row;
   row.classList.remove("is-dragging");
-  const state=collectionRails.find(item=>item.row===row);
-  if(state)state.resumeAt=performance.now()+3000;
+  // The row-level pointerup handler schedules the 3-second resume.
   drag=null;
  }
  document.addEventListener("pointerup",finish);
