@@ -86,3 +86,19 @@ button,a,.surface,.stat,.item-row,.message-row,.admin-tab,.mini-button,.admin-li
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Website settings editor */
+.settings-form{display:grid;gap:22px;max-width:820px}
+.settings-section{display:grid;gap:13px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.settings-section:last-of-type{border-bottom:0;padding-bottom:0}
+.settings-section>.eyebrow{color:var(--gold);margin-bottom:2px}
+.settings-section .field{margin:0}
+.settings-note{max-width:650px;color:var(--muted);font-size:10px;line-height:1.7}
+#settingsFeedback{min-height:16px}
+#settingsForm .editor-actions{padding-top:4px}
+@media(max-width:560px){
+  .settings-form{padding:15px;gap:18px}
+  .settings-section{gap:11px;padding-bottom:17px}
+  .settings-section .field input,.settings-section .field textarea{width:100%}
+}
