@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090b">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Gallagher's Studio Portfolio</title>
+<link rel="stylesheet" href="src/css/admin.css?v=admin-dashboard-v1">
+</head>
+<body>
+<header class="admin-top">
+  <a class="admin-brand" href="index.html" aria-label="Back to portfolio">
+    <span class="admin-mark"><span>G</span></span>
+    <span><strong>Gallagher's Studio</strong><small>PORTFOLIO ADMIN</small></span>
+  </a>
+  <div class="admin-top-actions">
+    <span id="adminIdentity" class="eyebrow"></span>
+    <a class="admin-link" href="index.html">View site ↗</a>
+    <button class="admin-button" id="signOutButton" type="button">Sign out</button>
+  </div>
+</header>
+
+<main class="admin-wrap">
+  <section id="loginView">
+    <div class="login-shell">
+      <span class="eyebrow">PRIVATE WORKSPACE · 01</span>
+      <h1>Admin<br><i>access.</i></h1>
+      <p>Sign in with an account that has been granted the administrator role for this portfolio.</p>
+      <form id="adminLoginForm">
+        <div class="field"><label for="adminEmail">Email address</label><input id="adminEmail" type="email" autocomplete="username" placeholder="admin@example.com" required></div>
+        <div class="field"><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Your password" required></div>
+        <button class="admin-button primary" type="submit">Sign in securely ↗</button>
+        <p class="feedback" id="loginFeedback" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="adminApp" hidden>
+    <div class="admin-heading">
+      <div><span class="eyebrow">CONTROL ROOM · PORTFOLIO</span><h1>Overview<span style="color:var(--gold)">.</span></h1></div>
+      <p>Manage published work and review incoming messages. Changes are protected by Supabase authentication and row-level security.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><strong id="statItems">—</strong><span>Portfolio items</span></div>
+      <div class="stat"><strong id="statMessages">—</strong><span>Messages received</span></div>
+      <div class="stat"><strong id="statNew">—</strong><span>New messages</span></div>
+    </div>
+
+    <nav class="admin-nav" aria-label="Admin sections">
+      <button class="admin-tab" type="button" data-panel="overviewPanel" aria-selected="true">Overview</button>
+      <button class="admin-tab" type="button" data-panel="contentPanel" aria-selected="false">Portfolio content</button>
+      <button class="admin-tab" type="button" data-panel="messagesPanel" aria-selected="false">Contact inbox</button>
+    </nav>
+    <p class="feedback" id="appFeedback" role="status" aria-live="polite"></p>
+
+    <section class="admin-panel active" id="overviewPanel">
+      <div class="admin-grid">
+        <div class="surface"><span class="eyebrow">01 / CONTENT</span><h3>Portfolio collection</h3><p style="color:var(--muted);font-size:11px">Create, edit, publish, or unpublish work shown in the Projects, Designs, and Showcase collections. Drafts remain hidden from visitors.</p><button class="admin-button primary" type="button" data-open-panel="contentPanel">Manage content ↗</button></div>
+        <div class="surface"><span class="eyebrow">02 / MESSAGES</span><h3>Contact inbox</h3><p style="color:var(--muted);font-size:11px">Review messages submitted through the portfolio contact form and update their status. Reply opens your email app.</p><button class="admin-button" type="button" data-open-panel="messagesPanel">Open inbox ↗</button></div>
+      </div>
+    </section>
+
+    <section class="admin-panel" id="contentPanel">
+      <div class="panel-head"><div><h2>Portfolio content</h2><p>Only published items appear on the public website.</p></div><button class="admin-button primary" type="button" id="newItemButton">＋ New item</button></div>
+      <div class="admin-grid">
+        <div class="surface"><h3>Current items</h3><div class="item-list" id="itemList"><div class="empty">Loading...</div></div></div>
+        <div class="surface editor" id="itemEditor">
+          <span class="eyebrow">CONTENT EDITOR</span><h3 id="itemFormTitle">Add portfolio item</h3>
+          <form id="itemForm">
+            <div class="field"><label for="itemCategory">Collection</label><select id="itemCategory" required><option value="projects">Projects</option><option value="designs">Designs</option><option value="showcase">Showcase</option></select></div>
+            <div class="field"><label for="itemTitle">Title</label><input id="itemTitle" maxlength="100" required></div>
+            <div class="field"><label for="itemSlug">URL slug (unique)</label><input id="itemSlug" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="120" placeholder="my-project" required></div>
+            <div class="field"><label for="itemMeta">Small category label</label><input id="itemMeta" maxlength="90" placeholder="WEB DEVELOPMENT · PRODUCT"></div>
+            <div class="field"><label for="itemSummary">Short summary</label><textarea id="itemSummary" maxlength="240"></textarea></div>
+            <div class="field"><label for="itemDescription">Full description</label><textarea id="itemDescription"></textarea></div>
+            <div class="field"><label for="itemThumbnail">Thumbnail URL (optional)</label><input id="itemThumbnail" type="url" placeholder="https://..."></div>
+            <div class="field"><label for="itemDetail">Detail page URL (optional)</label><input id="itemDetail" placeholder="pages/project-detail.html"></div>
+            <div class="form-row">
+              <div class="field"><label for="itemOrder">Display order</label><input id="itemOrder" type="number" min="0" value="0"></div>
+              <label class="field" style="display:flex;grid-template-columns:auto 1fr;align-items:center;gap:10px"><span>Publish item</span><input id="itemPublished" type="checkbox" style="width:18px;height:18px;accent-color:var(--gold)"></label>
+            </div>
+            <div class="editor-actions"><button class="admin-button primary" id="itemSaveButton" type="submit">Save item</button><button class="admin-button" id="itemCancelButton" type="button">Cancel</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-panel" id="messagesPanel">
+      <div class="panel-head"><div><h2>Contact inbox</h2><p>Newest messages appear first.</p></div><span class="eyebrow">PRIVATE MESSAGES</span></div>
+      <div class="message-list" id="messageList"><div class="empty">Loading...</div></div>
+    </section>
+  </section>
+</main>
+<script type="module" src="src/js/admin.js?v=admin-dashboard-v1"></script>
+<script>
+document.querySelectorAll("[data-open-panel]").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll(".admin-tab").forEach(tab=>tab.setAttribute("aria-selected",String(tab.dataset.panel===button.dataset.openPanel)));
+  document.querySelectorAll(".admin-panel").forEach(panel=>panel.classList.toggle("active",panel.id===button.dataset.openPanel));
+}));
+document.getElementById("newItemButton")?.addEventListener("click",()=>{
+  document.getElementById("itemForm")?.reset();
+  document.getElementById("itemFormTitle").textContent="Add portfolio item";
+  document.getElementById("itemSaveButton").textContent="Save item";
+  document.getElementById("itemPublished").checked=false;
+  document.getElementById("itemEditor").scrollIntoView({behavior:"smooth",block:"start"});
+});
+</script>
+</body>
+</html>
