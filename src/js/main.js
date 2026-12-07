@@ -421,55 +421,127 @@ showTab("projects");
  document.addEventListener("pointercancel",finish);
  document.addEventListener("click",e=>{if(!suppressClick)return;suppressClick=false;e.preventDefault();e.stopPropagation();},true);
 })();
-// ---------- Kontak & komentar (sementara disimpan di browser) ----------
+// ---------- Contact notes: saved locally in this browser only ----------
 const KEY="portfolio-komentar-v2";
-function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
-function renderC(){
-  const a=load();$("#cn").textContent=a.length;
-  $("#cmts").innerHTML=a.length?a.map(c=>`<div class="c"><div class="av">${c.p?`<img src="${c.p}" alt="">`:esc(c.n.slice(0,1).toUpperCase())}</div><div class="t"><div><b>${esc(c.n)}</b><small>${esc(c.d)}</small></div><p>${esc(c.c)}</p></div></div>`).join(""):'<p class="s" style="color:#8a95ad;font-size:.85rem">No notes yet. You can be the first to leave one.</p>';
+function load(){
+  try{
+    const parsed=JSON.parse(localStorage.getItem(KEY)||"[]");
+    if(!Array.isArray(parsed))return [];
+    return parsed.filter(c=>c&&typeof c.n==="string"&&typeof c.c==="string").slice(0,30).map(c=>({
+      n:c.n.slice(0,48),
+      c:c.c.slice(0,600),
+      p:typeof c.p==="string"&&/^data:image\/(?:jpeg|png|webp);base64,/i.test(c.p)&&c.p.length<30000?c.p:"",
+      d:typeof c.d==="string"?c.d.slice(0,40):""
+    }));
+  }catch(e){return []}
 }
-function shrink(file){return new Promise(res=>{
-  if(!file||file.size>1048576)return res("");
-  const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,64,64);res(c.toDataURL("image/jpeg",.8))};im.onerror=()=>res("");im.src=fr.result};fr.onerror=()=>res("");fr.readAsDataURL(file)})}
-$("#cmtForm input[type=file]").addEventListener("change",e=>{const f=e.target.files[0];$("#fname").textContent=f?(f.size>1048576?"File exceeds 1 MB":f.name):"Choose a profile photo"});
-$("#cmtForm").addEventListener("submit",async e=>{
-  e.preventDefault();const f=e.target,p=await shrink(f.p.files[0]),a=load();
-  a.unshift({n:f.n.value,c:f.c.value,p,d:new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"})});
-  let saved=false;
-  try{localStorage.setItem(KEY,JSON.stringify(a));saved=true}catch(x){}
-  f.reset();$("#fname").textContent="Choose a profile photo";renderC();
-  if(saved)document.dispatchEvent(new Event("gs:success"));
+function renderC(){
+  const count=$("#cn"),list=$("#cmts");
+  if(!count||!list)return;
+  const notes=load();
+  count.textContent=String(notes.length);
+  list.innerHTML=notes.length?notes.map(c=>{
+    const avatar=c.p?'<img src="'+c.p+'" alt="">':esc(c.n.slice(0,1).toUpperCase());
+    return '<div class="c"><div class="av">'+avatar+'</div><div class="t"><div><b>'+esc(c.n)+'</b><small>'+esc(c.d)+'</small></div><p>'+esc(c.c)+'</p></div></div>';
+  }).join(""):'<p class="s" style="color:#8a95ad;font-size:.85rem">No local notes yet. Add one to keep it in this browser.</p>';
+}
+function shrink(file){
+  return new Promise(resolve=>{
+    if(!file)return resolve("");
+    if(!file.type.startsWith("image/")||file.size>1048576)return resolve(null);
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const image=new Image();
+      image.onload=()=>{
+        const canvas=document.createElement("canvas");
+        canvas.width=canvas.height=64;
+        const context=canvas.getContext("2d");
+        if(!context)return resolve(null);
+        const size=Math.min(image.width,image.height);
+        context.drawImage(image,(image.width-size)/2,(image.height-size)/2,size,size,0,0,64,64);
+        resolve(canvas.toDataURL("image/jpeg",.78));
+      };
+      image.onerror=()=>resolve(null);
+      image.src=reader.result;
+    };
+    reader.onerror=()=>resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
+const commentForm=$("#cmtForm");
+const commentFeedback=$("#cmtFeedback");
+const commentFile=commentForm?.querySelector('input[type="file"]');
+if(commentFile)commentFile.addEventListener("change",e=>{
+  const file=e.target.files[0];
+  const valid=file&&file.type.startsWith("image/")&&file.size<=1048576;
+  $("#fname").textContent=file?(valid?file.name:"Choose an image under 1 MB"):"Choose Profile Photo";
+  if(commentFeedback)commentFeedback.textContent=file&&!valid?"Choose an image file no larger than 1 MB.":"";
+});
+if(commentForm)commentForm.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget;
+  if(!form.reportValidity())return;
+  const name=form.elements.n.value.trim();
+  const comment=form.elements.c.value.trim();
+  if(!name||!comment){
+    if(commentFeedback)commentFeedback.textContent="Please enter a name and a note before saving.";
+    return;
+  }
+  const file=form.elements.p.files[0];
+  if(file&&(!file.type.startsWith("image/")||file.size>1048576)){
+    if(commentFeedback)commentFeedback.textContent="Choose an image file no larger than 1 MB.";
+    return;
+  }
+  const photo=file?await shrink(file):"";
+  if(file&&!photo){
+    if(commentFeedback)commentFeedback.textContent="That image could not be processed. Try another image.";
+    return;
+  }
+  const notes=load();
+  notes.unshift({n:name,c:comment,p:photo,d:new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"})});
+  try{
+    localStorage.setItem(KEY,JSON.stringify(notes.slice(0,30)));
+    form.reset();
+    const fileName=$("#fname");
+    if(fileName)fileName.textContent="Choose Profile Photo";
+    renderC();
+    if(commentFeedback)commentFeedback.textContent="Note saved in this browser. It has not been published or shared.";
+    document.dispatchEvent(new Event("gs:success"));
+  }catch(error){
+    if(commentFeedback)commentFeedback.textContent="This browser could not save the note. Check available site storage and try again.";
+  }
 });
 (function(){
- const form=$("#msgForm");if(!form)return;
- const fields=[...form.querySelectorAll("input,textarea")],bar=$("#contactProgress"),label=$("#contactProgressLabel"),feedback=$("#msgFeedback");
- function update(){
-  let done=0;
-  fields.forEach(field=>{
-   const wrap=field.closest(".contact-field"),filled=field.value.trim().length>0,valid=filled&&field.checkValidity();
-   if(filled)done++;
-   if(wrap){wrap.classList.toggle("is-filled",filled);wrap.classList.toggle("is-valid",valid);wrap.classList.toggle("is-invalid",filled&&!valid)}
+  const form=$("#msgForm");if(!form)return;
+  const fields=[...form.querySelectorAll("input,textarea")],bar=$("#contactProgress"),label=$("#contactProgressLabel"),feedback=$("#msgFeedback");
+  function update(){
+    let done=0;
+    fields.forEach(field=>{
+      const wrap=field.closest(".contact-field"),filled=field.value.trim().length>0,valid=filled&&field.checkValidity();
+      if(filled)done++;
+      if(wrap){wrap.classList.toggle("is-filled",filled);wrap.classList.toggle("is-valid",valid);wrap.classList.toggle("is-invalid",filled&&!valid)}
+    });
+    const pct=Math.round(done/fields.length*100);
+    if(bar){bar.style.width=pct+"%";bar.setAttribute("aria-valuenow",String(pct))}
+    if(label)label.textContent=pct+"% completed";
+  }
+  fields.forEach(field=>{field.addEventListener("input",update);field.addEventListener("blur",update)});
+  const spotlight=document.createElement("div");spotlight.className="contact-spotlight";$("#contact").prepend(spotlight);
+  $("#contact").addEventListener("pointermove",e=>{
+    if(e.pointerType!=="mouse")return;
+    const rect=$("#contact").getBoundingClientRect();
+    $("#contact").style.setProperty("--spot-x",(e.clientX-rect.left)+"px");
+    $("#contact").style.setProperty("--spot-y",(e.clientY-rect.top)+"px");
+  },{passive:true});
+  form.addEventListener("submit",e=>{
+    e.preventDefault();update();
+    if(!form.checkValidity()){form.reportValidity();if(feedback)feedback.textContent="A few details need another look before you continue.";return;}
+    if(fields.some(field=>!field.value.trim())){if(feedback)feedback.textContent="Please complete every field before reviewing your message.";return;}
+    if(feedback)feedback.textContent="Your message is ready to review, but it has not been sent. This portfolio form is not connected to an email service yet.";
   });
-  const pct=Math.round(done/fields.length*100);if(bar)bar.style.width=pct+"%";if(label)label.textContent=pct+"% completed";
- }
- fields.forEach(field=>{field.addEventListener("input",update);field.addEventListener("blur",update)});
- const spotlight=document.createElement("div");spotlight.className="contact-spotlight";$("#contact").prepend(spotlight);
- $("#contact").addEventListener("pointermove",e=>{
-  if(e.pointerType!=="mouse")return;
-  const rect=$("#contact").getBoundingClientRect();
-  $("#contact").style.setProperty("--spot-x",(e.clientX-rect.left)+"px");
-  $("#contact").style.setProperty("--spot-y",(e.clientY-rect.top)+"px");
- },{passive:true});
- form.addEventListener("submit",e=>{
-  e.preventDefault();update();
-  if(!form.checkValidity()){form.reportValidity();if(feedback)feedback.textContent="A few details need another look before you continue.";return;}
-  if(feedback)feedback.textContent="Your details look complete. This form is not connected to an email service yet, so your message has not been sent.";
- });
- update();
+  update();
 })();
 renderC();
-
-
 
 // ---------- Global Motion Foundation: pointer feedback + reduced motion ----------
 (function(){
