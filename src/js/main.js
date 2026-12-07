@@ -321,11 +321,10 @@ function setCollectionRail(container){
     row.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){state.hovered=true;row.classList.add("is-paused")}});
     row.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){state.hovered=false;pauseFor(3000)}});
     row.addEventListener("pointerdown",()=>pauseFor(3000),{passive:true});
-    row.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")pauseFor(3000)},{passive:true});
+    row.addEventListener("pointermove",()=>pauseFor(3000),{passive:true});
     row.addEventListener("wheel",()=>pauseFor(3000),{passive:true});
     row.addEventListener("touchstart",()=>pauseFor(3000),{passive:true});
     row.addEventListener("touchmove",()=>pauseFor(3000),{passive:true});
-    row.addEventListener("scroll",()=>pauseFor(3000),{passive:true});
   });
   collectionRailLast=0;
   if(!collectionRailFrame)collectionRailFrame=requestAnimationFrame(animateCollectionRail);
@@ -390,7 +389,7 @@ function showTab(k){
   const availableCount=entries[k].filter(item=>item.kind==="available").length;
   const row=`<div class="marquee-window" data-direction="right" role="region" aria-label="${names[k]} collection, upper row" tabindex="0"><div class="marquee-track"><div class="marquee-group">${cards}</div></div></div><div class="marquee-window" data-direction="left" role="region" aria-label="${names[k]} collection, lower row" tabindex="0"><div class="marquee-track"><div class="marquee-group">${cards}</div></div></div>`;
   box.innerHTML=`<div class="portfolio-category"><div class="category-copy"><div><span class="category-kicker">0${["projects","designs","showcase"].indexOf(k)+1} / COLLECTION</span><h2>${names[k]}</h2><p>${descriptions[k]}</p></div><div class="category-total"><strong>${String(availableCount).padStart(2,"0")}</strong><span>AVAILABLE</span></div></div><div class="portfolio-marquee">${row}</div><div class="portfolio-endline"><span>GALLAGHER'S STUDIO</span><span>SELECTED WORK · ${availableCount?"FEATURED WORK + FUTURE SLOTS":"FUTURE COLLECTION SLOTS"}</span></div></div>`;
-  setCollectionRail(box.querySelector(".marquee-window"));
+  setCollectionRail(box.querySelector(".portfolio-marquee"));
   box.classList.remove("portfolio-shimmer-in");void box.offsetWidth;box.classList.add("portfolio-shimmer-in");
   const count=$("#portfolioCount");if(count)count.textContent=String(availableCount).padStart(2,"0");
   $$(".folder").forEach(folder=>{if(folder.dataset.tab===k){folder.setAttribute("aria-current","true")}else folder.removeAttribute("aria-current")});
