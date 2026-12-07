@@ -1204,129 +1204,55 @@ body{overflow-x:hidden;overflow-y:visible;min-height:100vh}
 }
 
 
-/* MOBILE/TABLET REPAIR — prioritize readable single-column content.
-   Keep the existing horizontal folder and collection rails manually scrollable. */
+
+/* Responsive corrections — preserve the approved About composition and section rhythm. */
 @media (max-width: 760px) {
-  :root { --page-pad: clamp(18px, 5vw, 28px); }
-
-  #pageTrack > section,
-  #pageTrack > #about,
-  #pageTrack > #portfolio,
-  #pageTrack > #contact {
-    padding-top: 116px !important;
-    padding-bottom: 54px !important;
-  }
-
-  #pageTrack > #home { padding-top: 150px !important; }
-
-  #about .about-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-areas: "intro" "portrait" "bio" !important;
-    gap: 18px !important;
-    margin: 30px 0 42px !important;
-  }
-  #about .a-left h2 {
-    font-size: clamp(3rem, 11vw, 4.5rem) !important;
-    overflow-wrap: normal;
-  }
-  #about .a-photo {
-    width: 100%;
-    min-height: 0 !important;
-    height: auto !important;
-    aspect-ratio: 4 / 4.6;
-  }
-  #about .a-right { max-width: 62ch; }
-  #about .tl {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 28px !important;
-    margin-bottom: 38px !important;
-  }
-
-  #about .folders {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    gap: 14px !important;
-    width: calc(100% + var(--page-pad)) !important;
-    margin: 14px calc(-1 * var(--page-pad)) 0 !important;
-    padding: 20px var(--page-pad) 22px !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    touch-action: pan-x pan-y;
-  }
-  #about .folders > .folder {
-    flex: 0 0 min(82vw, 360px) !important;
-    width: min(82vw, 360px) !important;
-    min-width: 0 !important;
-    min-height: 166px !important;
-    scroll-snap-align: start;
-  }
-  #about .folder .front {
-    font-size: clamp(1.8rem, 8vw, 2.4rem) !important;
-  }
-
-  #portfolio { padding-top: 94px !important; }
-  #portfolio .portfolio-banner-title {
-    font-size: clamp(3.25rem, 14vw, 6rem) !important;
-    line-height: .86 !important;
-    overflow-wrap: anywhere;
-  }
-  #portfolio .portfolio-banner-top,
-  #portfolio .portfolio-banner-bottom {
-    flex-wrap: wrap;
-    row-gap: 8px;
-  }
-  #portfolio .category-copy {
-    align-items: flex-start !important;
-    flex-direction: column !important;
-    gap: 10px !important;
-    margin-bottom: 20px !important;
-  }
-  #portfolio .category-total { text-align: left !important; }
+  #portfolio .category-copy { align-items:flex-start; flex-direction:column; gap:10px; }
+  #portfolio .category-total { text-align:left; }
+  #portfolio .portfolio-marquee { gap:12px; }
+  #portfolio .marquee-window { touch-action:pan-x pan-y; }
   #portfolio .collection-card {
-    flex: 0 0 min(84vw, 430px) !important;
-    width: min(84vw, 430px) !important;
-    max-width: min(84vw, 430px) !important;
+    flex:0 0 min(76vw,340px);
+    width:min(76vw,340px);
+    max-width:min(76vw,340px);
   }
-  #portfolio .marquee-group { gap: 14px !important; }
-
-  #contact { padding-top: 94px !important; }
-  #contact .contact-shell {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 34px !important;
-  }
+  #contact .contact-shell { grid-template-columns:minmax(0,1fr); gap:42px; }
   #contact .contact-intro,
   #contact .contact-right,
   #contact .contact-form-card,
-  #contact .contact-lower {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
-  #contact .contact-intro h1 {
-    font-size: clamp(3.1rem, 13vw, 5rem) !important;
-    line-height: .9 !important;
-    overflow-wrap: normal;
-  }
-  #contact .contact-field input,
-  #contact .contact-field textarea {
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-  #contact .contact-submit-row {
-    align-items: flex-start !important;
-    flex-direction: column !important;
-    gap: 12px !important;
-  }
-
-  footer { padding-bottom: 28px; }
+  #contact .contact-lower { min-width:0; width:100%; max-width:100%; }
+  #contact .contact-intro h1 { font-size:clamp(3.2rem,13vw,5.2rem); line-height:.9; }
+  #contact .contact-card-head { align-items:center; }
+  #contact .contact-form-card h2 { font-size:clamp(2.6rem,10vw,3.4rem); }
+  #contact .contact-submit-row { align-items:flex-start; flex-direction:column; gap:12px; }
+  #contact .contact-submit-row small { max-width:100%; }
+}
+@media (max-width: 420px) {
+  #portfolio .tabs { gap:16px; }
+  #portfolio .tabs button { font-size:7px; letter-spacing:.1em; }
 }
 
-@media (max-width: 420px) {
-  #nav { max-width: calc(100vw - 18px) !important; }
-  #nav a { padding-inline: 7px !important; font-size: 8px !important; }
-  #portfolio .tabs { gap: 16px !important; }
-  #portfolio .tabs button { font-size: 7px !important; letter-spacing: .1em !important; }
-  #about .about-section-label span:last-child { max-width: 92px; }
+/* Two opposing collection lanes with touch-friendly manual control. */
+.portfolio-marquee { display:flex; flex-direction:column; gap:14px; }
+.marquee-window {
+  overflow-x:auto!important; overflow-y:hidden!important;
+  overscroll-behavior-x:contain; touch-action:pan-x pan-y;
+  scrollbar-width:none; scroll-behavior:auto;
+}
+.marquee-window::-webkit-scrollbar { display:none; }
+.marquee-track {
+  display:flex!important; position:relative; width:max-content!important;
+  min-width:0; max-width:none; transform:none!important; animation:none!important;
+}
+.marquee-group { display:flex!important; flex:0 0 auto; align-items:stretch; gap:18px; }
+.marquee-group--clone { pointer-events:none; user-select:none; }
+.marquee-group--clone a { pointer-events:none; }
+.marquee-window.is-paused { cursor:grab; }
+.marquee-window.is-dragging { cursor:grabbing; }
+@media (max-width:760px) {
+  .marquee-group { gap:14px; }
+  .marquee-window { margin-inline:calc(-1 * var(--page-pad)); padding-inline:var(--page-pad); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .marquee-group--clone { display:none!important; }
 }
