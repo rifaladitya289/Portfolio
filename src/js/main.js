@@ -296,32 +296,52 @@ const $lb=$("#lb");
 })();
 function openLb(item){window.stxOpenPortfolioDetail?.(item)}
 function closeLb(){$lb.classList.remove("on");document.body.classList.remove("portfolio-modal-open")}
-let activeCollectionRail=null,collectionRailFrame=0,collectionRailLast=0,collectionRailDragging=false;
-function setCollectionRail(row){
-  activeCollectionRail=row;
-  const track=row?.querySelector(".marquee-track");
-  const group=track?.querySelector(".marquee-group");
-  if(!track||!group)return;
-  track.querySelector(".marquee-group--clone")?.remove();
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
-    const clone=group.cloneNode(true);
-    clone.classList.add("marquee-group--clone");
-    clone.setAttribute("aria-hidden","true");
-    clone.querySelectorAll("a,button").forEach(el=>{el.removeAttribute("href");el.tabIndex=-1});
-    track.append(clone);
-  }
+let collectionRails=[],collectionRailFrame=0,collectionRailLast=0;
+function setCollectionRail(container){
+  collectionRails=[];
+  if(!container)return;
+  const rows=[...container.querySelectorAll(".marquee-window")];
+  rows.forEach((row,index)=>{
+    const track=row.querySelector(".marquee-track");
+    const group=track?.querySelector(".marquee-group");
+    if(!track||!group)return;
+    track.querySelector(".marquee-group--clone")?.remove();
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const clone=group.cloneNode(true);
+      clone.classList.add("marquee-group--clone");
+      clone.setAttribute("aria-hidden","true");
+      clone.querySelectorAll("a,button").forEach(el=>{el.removeAttribute("href");el.tabIndex=-1});
+      track.append(clone);
+    }
+    const direction=row.dataset.direction==="right"?-1:1;
+    row.scrollLeft=direction<0?group.scrollWidth:0;
+    const state={row,group,direction,resumeAt:0,hovered:false};
+    collectionRails.push(state);
+    const pauseFor=(ms=3000)=>{state.resumeAt=performance.now()+ms;row.classList.add("is-paused")};
+    row.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){state.hovered=true;row.classList.add("is-paused")}});
+    row.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){state.hovered=false;pauseFor(3000)}});
+    row.addEventListener("pointerdown",()=>pauseFor(3000),{passive:true});
+    row.addEventListener("pointermove",()=>pauseFor(3000),{passive:true});
+    row.addEventListener("wheel",()=>pauseFor(3000),{passive:true});
+    row.addEventListener("touchstart",()=>pauseFor(3000),{passive:true});
+    row.addEventListener("touchmove",()=>pauseFor(3000),{passive:true});
+  });
   collectionRailLast=0;
   if(!collectionRailFrame)collectionRailFrame=requestAnimationFrame(animateCollectionRail);
 }
 function animateCollectionRail(now){
-  const row=activeCollectionRail;
-  if(row&&!collectionRailDragging&&!document.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-    const group=row.querySelector(".marquee-group:not(.marquee-group--clone)");
-    const elapsed=collectionRailLast?Math.min(now-collectionRailLast,40):16;
-    if(group&&group.scrollWidth>row.clientWidth){
-      row.scrollLeft+=elapsed*.018;
-      if(row.scrollLeft>=group.scrollWidth)row.scrollLeft-=group.scrollWidth;
-    }
+  const elapsed=collectionRailLast?Math.min(now-collectionRailLast,40):16;
+  if(!document.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    collectionRails.forEach(state=>{
+      const {row,group,direction}=state;
+      if(state.hovered||now<state.resumeAt)return;
+      row.classList.remove("is-paused");
+      const width=group.scrollWidth;
+      if(width<=row.clientWidth)return;
+      row.scrollLeft+=direction*elapsed*.022;
+      if(direction>0&&row.scrollLeft>=width)row.scrollLeft-=width;
+      else if(direction<0&&row.scrollLeft<=0)row.scrollLeft+=width;
+    });
   }
   collectionRailLast=now;
   collectionRailFrame=requestAnimationFrame(animateCollectionRail);
@@ -367,9 +387,9 @@ function showTab(k){
       </article>`;
   }).join("");
   const availableCount=entries[k].filter(item=>item.kind==="available").length;
-  const row=`<div class="marquee-window" role="region" aria-label="${names[k]} collection" tabindex="0"><div class="marquee-track"><div class="marquee-group">${cards}</div></div></div>`;
+  const row=`<div class="marquee-window" data-direction="right" role="region" aria-label="${names[k]} collection, upper row" tabindex="0"><div class="marquee-track"><div class="marquee-group">${cards}</div></div></div><div class="marquee-window" data-direction="left" role="region" aria-label="${names[k]} collection, lower row" tabindex="0"><div class="marquee-track"><div class="marquee-group">${cards}</div></div></div>`;
   box.innerHTML=`<div class="portfolio-category"><div class="category-copy"><div><span class="category-kicker">0${["projects","designs","showcase"].indexOf(k)+1} / COLLECTION</span><h2>${names[k]}</h2><p>${descriptions[k]}</p></div><div class="category-total"><strong>${String(availableCount).padStart(2,"0")}</strong><span>AVAILABLE</span></div></div><div class="portfolio-marquee">${row}</div><div class="portfolio-endline"><span>GALLAGHER'S STUDIO</span><span>SELECTED WORK · ${availableCount?"FEATURED WORK + FUTURE SLOTS":"FUTURE COLLECTION SLOTS"}</span></div></div>`;
-  setCollectionRail(box.querySelector(".marquee-window"));
+  setCollectionRail(box.querySelector(".portfolio-marquee"));
   box.classList.remove("portfolio-shimmer-in");void box.offsetWidth;box.classList.add("portfolio-shimmer-in");
   const count=$("#portfolioCount");if(count)count.textContent=String(availableCount).padStart(2,"0");
   $$(".folder").forEach(folder=>{if(folder.dataset.tab===k){folder.setAttribute("aria-current","true")}else folder.removeAttribute("aria-current")});
@@ -393,16 +413,15 @@ $$(".folder").forEach(b=>b.addEventListener("click",()=>{
 }));
 showTab("projects");
 
-/* Manual swipe/drag: pause the CSS marquee while the user controls it. */
+/* Manual pointer dragging for desktop; native horizontal touch scrolling remains enabled. */
 (function(){
  let drag=null,suppressClick=false;
  document.addEventListener("pointerdown",e=>{
   const row=e.target instanceof Element?e.target.closest(".marquee-window"):null;
-  if(!row||e.button!==0||e.target.closest("button"))return;
+  if(!row||e.pointerType!=="mouse"||e.button!==0||e.target.closest("a,button"))return;
   drag={row,id:e.pointerId,x:e.clientX,scroll:row.scrollLeft,moved:false};
-  collectionRailDragging=true;
-  row.classList.add("is-dragging");
-
+  row.classList.add("is-dragging","is-paused");
+  try{row.setPointerCapture(e.pointerId)}catch(_){}
  });
  document.addEventListener("pointermove",e=>{
   if(!drag||drag.id!==e.pointerId)return;
@@ -414,7 +433,8 @@ showTab("projects");
   if(!drag||drag.id!==e.pointerId)return;
   const row=drag.row;
   row.classList.remove("is-dragging");
-  collectionRailDragging=false;
+  const state=collectionRails.find(item=>item.row===row);
+  if(state)state.resumeAt=performance.now()+3000;
   drag=null;
  }
  document.addEventListener("pointerup",finish);
