@@ -249,9 +249,54 @@ $("#messageList").addEventListener("click", async (event) => {
     button.disabled = false;
   }
 });
+const settingDescriptions = {
+  site_title: "Public website title",
+  site_tagline: "Short website tagline",
+  site_description: "Public website description",
+  contact_email: "Public contact email",
+  instagram_url: "Instagram profile URL",
+  tiktok_url: "TikTok profile URL",
+  footer_text: "Public footer note"
+};
+
+async function loadSettings() {
+  const { data, error } = await supabase.from("site_settings")
+    .select("key,value,description").order("key", { ascending: true });
+  if (error) throw error;
+  const saved = new Map((data || []).map((entry) => [entry.key, entry.value]));
+  $("[data-setting-key]").forEach((field) => {
+    const value = saved.get(field.dataset.settingKey);
+    field.value = value == null ? "" : (typeof value === "string" ? value : JSON.stringify(value));
+  });
+}
+$("#settingsForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("#saveSettingsButton");
+  const feedback = $("#settingsFeedback");
+  button.disabled = true;
+  showFeedback(feedback, "Saving website settings...");
+  try {
+    for (const field of $("[data-setting-key]", $("#settingsForm"))) {
+      const key = field.dataset.settingKey;
+      const { error } = await supabase.from("site_settings").upsert({
+        key,
+        value: field.value.trim(),
+        description: settingDescriptions[key] || "Public website setting",
+        updated_at: new Date().toISOString()
+      }, { onConflict: "key" });
+      if (error) throw error;
+    }
+    showFeedback(feedback, "Website settings saved to Supabase.", "success");
+  } catch (error) {
+    showFeedback(feedback, error.message || "Could not save website settings.", "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+
 async function refreshDashboard() {
   try {
-    await Promise.all([loadItems(), loadMessages()]);
+    await Promise.all([loadItems(), loadMessages(), loadSettings()]);
     showFeedback(appFeedback, "Dashboard connected to Supabase.", "success");
   } catch (error) {
     showFeedback(appFeedback, error.message || "Could not load dashboard data.", "error");
