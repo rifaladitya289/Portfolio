@@ -13,10 +13,10 @@
 - Navigation targets and collection links must point to existing sections or detail pages.
 - Main-page action sounds must not be suppressed merely because the action is an in-page anchor; navbar navigation remains silent.
 - Motion reveals must fail open when `IntersectionObserver` is unavailable.
-- Respect `prefers-reduced-motion` for reveal, hover, marquee, and detail-page effects.
-- Contact form wording must not imply a message was sent. The current form validates and previews readiness only; it has no email delivery integration.
-- Notes are browser-local only. They are not public comments and are not synchronized between visitors or devices.
-- Local notes are escaped before rendering, image uploads are type/size checked and resized, and storage failures are reported instead of silently clearing the form.
+- Respect `prefers-reduced-motion` for reveal, hover, marquee, and detail-page effects. The decorative background video is disabled on compact screens, reduced-motion devices, and browsers requesting data savings; the poster remains as fallback.
+- Contact form wording must not imply a message was sent. The current form validates and previews readiness only; it has no email delivery integration. Name, email, and message lengths are capped.
+- Notes are browser-local only. They are not sent to the site owner, public comments, or synchronized between visitors or devices. The UI warns visitors not to enter sensitive information.
+- Local note names and messages are rendered with DOM textContent (not innerHTML), image uploads are type/size checked and resized, and storage failures are reported instead of silently clearing the form.
 - Keep the collection placeholders honest; do not present future slots as completed work.
 
 ### Manual release checklist

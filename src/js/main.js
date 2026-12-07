@@ -110,6 +110,23 @@ document.documentElement.style.setProperty("--topo-l",topo("#d3d9e6"));
   })).observe(stage);
 })();
 
+// ---------- Decorative background video: conserve mobile data and respect reduced motion ----------
+(function(){
+  const video=$("#studioBackground");
+  if(!video)return;
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const compact=window.matchMedia("(max-width: 760px)").matches;
+  const saveData=Boolean(navigator.connection&&navigator.connection.saveData);
+  if(reduced||compact||saveData){
+    video.pause();
+    video.removeAttribute("autoplay");
+    video.preload="none";
+    const source=video.querySelector("source");
+    if(source)source.removeAttribute("src");
+    video.load();
+  }
+})();
+
 // ---------- Parallax hero ----------
 const layers=document.querySelectorAll(".layer, .vid");
 function parallax(){const z=parseFloat(document.documentElement.style.zoom)||1,y=scrollY/z;layers.forEach(l=>l.style.transform=`translateY(${y*l.dataset.s}px)`)}
@@ -460,10 +477,37 @@ function renderC(){
   if(!count||!list)return;
   const notes=load();
   count.textContent=String(notes.length);
-  list.innerHTML=notes.length?notes.map(c=>{
-    const avatar=c.p?'<img src="'+c.p+'" alt="">':esc(c.n.slice(0,1).toUpperCase());
-    return '<div class="c"><div class="av">'+avatar+'</div><div class="t"><div><b>'+esc(c.n)+'</b><small>'+esc(c.d)+'</small></div><p>'+esc(c.c)+'</p></div></div>';
-  }).join(""):'<p class="s" style="color:#8a95ad;font-size:.85rem">No local notes yet. Add one to keep it in this browser.</p>';
+  list.replaceChildren();
+  if(!notes.length){
+    const empty=document.createElement("p");
+    empty.className="s";
+    empty.style.color="#8a95ad";
+    empty.style.fontSize=".85rem";
+    empty.textContent="No local notes yet. Add one to keep it in this browser.";
+    list.appendChild(empty);
+    return;
+  }
+  notes.forEach(note=>{
+    const item=document.createElement("div");item.className="c";
+    const avatar=document.createElement("div");avatar.className="av";
+    if(note.p){
+      const image=document.createElement("img");
+      image.alt="";
+      image.src=note.p;
+      avatar.appendChild(image);
+    }else{
+      avatar.textContent=note.n.slice(0,1).toUpperCase();
+    }
+    const body=document.createElement("div");body.className="t";
+    const heading=document.createElement("div");
+    const name=document.createElement("b");name.textContent=note.n;
+    const date=document.createElement("small");date.textContent=note.d;
+    const message=document.createElement("p");message.textContent=note.c;
+    heading.append(name,date);
+    body.append(heading,message);
+    item.append(avatar,body);
+    list.appendChild(item);
+  });
 }
 function shrink(file){
   return new Promise(resolve=>{

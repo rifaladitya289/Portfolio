@@ -170,22 +170,22 @@
         <p class="contact-card-copy">A few details will give me a clear sense of what you have in mind.</p>
         <form id="msgForm" class="contact-form" novalidate>
           <div class="contact-progress" role="progressbar" aria-label="Form completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="contactProgress"></span></div><p class="contact-progress-label" id="contactProgressLabel">0% completed</p>
-          <label class="contact-field"><span>YOUR NAME</span><input type="text" name="n" placeholder="Your name" autocomplete="name" required></label>
-          <label class="contact-field"><span>EMAIL ADDRESS</span><input type="email" name="e" placeholder="nama@email.com" autocomplete="email" required></label>
-          <label class="contact-field"><span>MESSAGE</span><textarea name="m" placeholder="Tell me what you're working on or what you'd like to discuss..." rows="4" required></textarea></label>
+          <label class="contact-field"><span>YOUR NAME</span><input type="text" name="n" placeholder="Your name" autocomplete="name" maxlength="80" required></label>
+          <label class="contact-field"><span>EMAIL ADDRESS</span><input type="email" name="e" placeholder="nama@email.com" autocomplete="email" maxlength="254" required></label>
+          <label class="contact-field"><span>MESSAGE</span><textarea name="m" placeholder="Tell me what you're working on or what you'd like to discuss..." rows="4" maxlength="2000" required></textarea></label>
           <div class="contact-submit-row"><small>This form is a visual contact draft and is not connected to email yet.</small><button class="contact-send" type="submit"><span>Review message</span><i>↗</i></button></div>
           <p class="contact-feedback" id="msgFeedback" aria-live="polite"></p>
         </form>
       </div>
       <div class="contact-lower">
-        <div class="contact-note"><span>02 / OPTIONAL PRIVATE NOTE</span><p>This is separate from the message form. A note is saved only in this browser and is not sent or published.</p></div>
+        <div class="contact-note"><span>02 / OPTIONAL LOCAL NOTE</span><p>This is separate from the message form. A note is stored only in this browser. It is not sent to the site owner, published, or synced to other devices. Avoid adding sensitive or private information.</p></div>
         <details class="contact-comment">
           <summary><span>Leave a local note</span><i>＋</i></summary>
           <form id="cmtForm" class="contact-comment-form">
             <label class="contact-field"><span>NAME</span><input type="text" name="n" placeholder="Your name" maxlength="48" autocomplete="name" required></label>
             <label class="contact-field"><span>COMMENT</span><textarea name="c" placeholder="Write your comment..." rows="3" maxlength="600" required></textarea></label>
             <div class="contact-field"><span>PROFILE PHOTO (OPTIONAL)</span><label class="file"><input type="file" name="p" accept="image/*"><span id="fname">Choose Profile Photo</span></label></div>
-            <small class="hintf">Maximum file size: 1 MB. Notes stay in this browser and are not published.</small>
+            <small class="hintf">Maximum file size: 1 MB. Notes stay in this browser and are not published or shared with the site owner.</small>
             <button class="contact-send contact-send-small" type="submit"><span>Save note</span><i>↗</i></button><p class="contact-feedback" id="cmtFeedback" aria-live="polite"></p>
           </form>
         </details>
@@ -198,7 +198,7 @@
 </main></div>
 <div id="lb"><div><div class="lb-art art-project"><span class="art-orbit"></span><span class="art-window"><i></i><i></i><i></i><b></b></span></div><p></p></div></div>
 
-<script src="src/js/main.js?v=claude-audit-fix-v1"></script>
+<script src="src/js/main.js?v=contact-note-safety-v1"></script>
 <script src="src/js/motion.js?v=portfolio-interactive-marquee-sound-v4" defer></script>
 
 </body>
