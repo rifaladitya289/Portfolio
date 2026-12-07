@@ -30,13 +30,29 @@
     "#contact .contact-socials a",
     "#contact .contact-comment",
     "#contact .contact-comments",
-    "#contact .contact-lower > *"
+    "#contact .contact-lower > *",
+    "#about .about-section-label",
+    "#portfolio .portfolio-banner-top",
+    "#contact .contact-card-copy",
+    "#contact .contact-note",
+    "#contact .contact-comments h3",
+    ".detail-page .detail-top",
+    ".detail-page .detail-hero > *",
+    ".detail-page .detail-visual",
+    ".detail-page .detail-grid .detail-block",
+    ".design-detail-page .notice",
+    ".design-detail-page .design-gallery-intro",
+    ".design-detail-page .design-gallery-item"
   ];
   const seen=new WeakSet();
   let observer=null;
   function reveal(root){
     if(reduce){root.querySelectorAll(".gs-reveal").forEach(el=>el.classList.add("gs-visible"));return;}
     if(!observer){
+      if(!("IntersectionObserver" in window)){
+        root.querySelectorAll(".gs-reveal").forEach(el=>el.classList.add("gs-visible"));
+        return;
+      }
       observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
         if(!entry.isIntersecting)return;
         entry.target.classList.add("gs-visible");
@@ -73,7 +89,7 @@
     if(stage&&"MutationObserver"in window){
       new MutationObserver(()=>prepare(stage)).observe(stage,{childList:true,subtree:true});
     }
-    document.querySelectorAll("button,.btn,a.hero-primary,a.hero-secondary,.contact-send,.contact-socials a,.card,.folder,.work-card,.featured-work").forEach(el=>{
+    document.querySelectorAll("button,.btn,a.hero-primary,a.hero-secondary,.contact-send,.contact-socials a,.detail-link,.design-detail-nav a,.card,.folder,.work-card,.featured-work").forEach(el=>{
       el.classList.add("gs-interactive");
     });
     if(!reduce){
@@ -131,8 +147,8 @@
   /* Only primary CTA and folder opening make a sound. Navbar stays silent. */
   document.addEventListener("click",e=>{
     const target=e.target instanceof Element?e.target:null;
-    if(!target||target.closest("#nav,nav,a"))return;
-    const control=target.closest(".home-latest-primary,.a-right .btn,.folder");
+    if(!target||target.closest("#nav,nav"))return;
+    const control=target.closest(".home-latest-primary,.a-right .btn,.folder,#tabs button,.contact-send,.lb-close");
     if(!control)return;
     unlockAudio().then(ok=>{
       if(ok)softTone(control.matches(".folder")?330:295,.085,.025);
