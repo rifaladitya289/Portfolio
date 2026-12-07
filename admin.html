@@ -99,13 +99,6 @@ document.querySelectorAll("[data-open-panel]").forEach(button=>button.addEventLi
   document.querySelectorAll(".admin-tab").forEach(tab=>tab.setAttribute("aria-selected",String(tab.dataset.panel===button.dataset.openPanel)));
   document.querySelectorAll(".admin-panel").forEach(panel=>panel.classList.toggle("active",panel.id===button.dataset.openPanel));
 }));
-document.getElementById("newItemButton")?.addEventListener("click",()=>{
-  document.getElementById("itemForm")?.reset();
-  document.getElementById("itemFormTitle").textContent="Add portfolio item";
-  document.getElementById("itemSaveButton").textContent="Save item";
-  document.getElementById("itemPublished").checked=false;
-  document.getElementById("itemEditor").scrollIntoView({behavior:"smooth",block:"start"});
-});
 </script>
 </body>
 </html>
