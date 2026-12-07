@@ -104,6 +104,7 @@ function renderItems() {
       </div>
       <div class="row-actions">
         <button class="mini-button" type="button" data-edit-item="${item.id}">Edit</button>
+        <button class="mini-button" type="button" data-toggle-publish="${item.id}">${item.is_published ? "Unpublish" : "Publish"}</button>
         <button class="mini-button danger" type="button" data-delete-item="${item.id}">Delete</button>
       </div>
     </article>`).join("");
@@ -150,7 +151,23 @@ itemForm.addEventListener("submit", async (event) => {
 });
 $("#itemList").addEventListener("click", async (event) => {
   const editButton = event.target.closest("[data-edit-item]");
+  const publishButton = event.target.closest("[data-toggle-publish]");
   const deleteButton = event.target.closest("[data-delete-item]");
+  if (publishButton) {
+    const item = items.find((entry) => entry.id === publishButton.dataset.togglePublish);
+    if (!item) return;
+    publishButton.disabled = true;
+    try {
+      const { error } = await supabase.from("portfolio_items")
+        .update({ is_published: !item.is_published }).eq("id", item.id);
+      if (error) throw error;
+      await loadItems();
+      showFeedback(appFeedback, item.is_published ? "Item unpublished." : "Item published.", "success");
+    } catch (error) {
+      showFeedback(appFeedback, error.message || "Could not change publish status.", "error");
+      publishButton.disabled = false;
+    }
+  }
   if (editButton) {
     const item = items.find((entry) => entry.id === editButton.dataset.editItem);
     if (!item) return;
@@ -173,11 +190,14 @@ $("#itemList").addEventListener("click", async (event) => {
     const item = items.find((entry) => entry.id === deleteButton.dataset.deleteItem);
     if (!item || !window.confirm(`Delete "${item.title}"? This cannot be undone.`)) return;
     deleteButton.disabled = true;
-    const { error } = await supabase.from("portfolio_items").delete().eq("id", item.id);
-    if (error) showFeedback(appFeedback, error.message, "error");
-    else {
+    try {
+      const { error } = await supabase.from("portfolio_items").delete().eq("id", item.id);
+      if (error) throw error;
       await loadItems();
       showFeedback(appFeedback, "Item deleted.", "success");
+    } catch (error) {
+      showFeedback(appFeedback, error.message || "Could not delete item.", "error");
+      deleteButton.disabled = false;
     }
   }
 });
@@ -194,6 +214,7 @@ function renderMessages() {
       <div style="width:100%">
         <strong>${escapeHTML(message.name)} <span class="pill">${escapeHTML(message.status)}</span></strong>
         <small>${escapeHTML(message.email)} · ${new Date(message.created_at).toLocaleString()}</small>
+        ${message.subject ? `<p class="message-body"><strong>Subject:</strong> ${escapeHTML(message.subject)}</p>` : ""}
         <p class="message-body">${escapeHTML(message.message)}</p>
         <div class="row-actions" style="margin-top:12px">
           <a class="mini-button" href="mailto:${encodeURIComponent(message.email)}?subject=${encodeURIComponent("Portfolio contact reply")}">Reply by email</a>
@@ -216,13 +237,16 @@ $("#messageList").addEventListener("click", async (event) => {
   const button = event.target.closest("[data-message-status]");
   if (!button) return;
   button.disabled = true;
-  const { error } = await supabase.from("contact_messages")
-    .update({ status: button.dataset.messageStatus })
-    .eq("id", button.dataset.messageId);
-  if (error) showFeedback(appFeedback, error.message, "error");
-  else {
+  try {
+    const { error } = await supabase.from("contact_messages")
+      .update({ status: button.dataset.messageStatus })
+      .eq("id", button.dataset.messageId);
+    if (error) throw error;
     await loadMessages();
     showFeedback(appFeedback, "Message status updated.", "success");
+  } catch (error) {
+    showFeedback(appFeedback, error.message || "Could not update message status.", "error");
+    button.disabled = false;
   }
 });
 async function refreshDashboard() {
