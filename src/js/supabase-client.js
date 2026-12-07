@@ -5,8 +5,8 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XqsOXGFj6GuhC1jk_eyM8g_lrrJE2Y1
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
-    persistSession: false,
-    autoRefreshToken: false,
-    detectSessionInUrl: false
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
   }
 });
