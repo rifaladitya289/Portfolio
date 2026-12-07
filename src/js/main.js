@@ -391,10 +391,24 @@ function showTab(k){
       {title:"Available Soon",meta:"SHOWCASE SLOT 03",desc:"Reserved for a future collaboration.",kind:"placeholder"}
     ]
   };
+  if(window.portfolioItemsLoaded){
+    const published=window.portfolioItemsByCategory?.[k]||[];
+    const placeholders=entries[k].filter(item=>item.kind==="placeholder");
+    entries[k]=[
+      ...published.map(item=>({
+        title:item.title,
+        meta:item.meta,
+        desc:item.desc,
+        href:item.href,
+        kind:"available"
+      })),
+      ...placeholders
+    ];
+  }
   const cards=entries[k].map((item,index)=>{
     const number=String(index+1).padStart(2,"0");
     if(item.kind==="available")return `
-      <a class="work-card work-card--placeholder collection-card is-available" href="${item.href}">
+      <a class="work-card work-card--placeholder collection-card is-available" href="${/^(https?:\\/\\/|[a-zA-Z0-9._/-]+\\.html(?:#[\\w-]+)?$)/.test(item.href||"")?esc(item.href):"#"}">
         <div class="work-image work-image--webmotion collection-card-art" aria-hidden="true"><span class="art-orbit"></span><span class="art-window"><i></i><i></i><i></i><b></b></span><span class="work-index">${number}</span><span class="collection-status">OPEN COLLECTION</span></div>
         <div class="collection-card-copy"><small>${esc(item.meta)}</small><strong>${esc(item.title)}</strong><p>${esc(item.desc)}</p><span class="collection-card-link">Explore details ↗</span></div>
       </a>`;
@@ -430,6 +444,14 @@ $$(".folder").forEach(b=>b.addEventListener("click",()=>{
   if(index>=0)goTo("portfolio");
 }));
 showTab("projects");
+document.addEventListener("portfolio:items-loaded",()=>{
+  ["projects","designs","showcase"].forEach(category=>{
+    const count=$("#n-"+category);
+    const items=window.portfolioItemsByCategory?.[category]||[];
+    if(count)count.textContent=String(items.length);
+  });
+  showTab(cur);
+});
 
 /* Manual pointer dragging for desktop; native horizontal touch scrolling remains enabled. */
 (function(){
