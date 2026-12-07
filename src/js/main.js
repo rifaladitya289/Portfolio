@@ -407,11 +407,15 @@ function showTab(k){
   }
   const cards=entries[k].map((item,index)=>{
     const number=String(index+1).padStart(2,"0");
-    if(item.kind==="available")return `
-      <a class="work-card work-card--placeholder collection-card is-available" href="${/^(https?:\\/\\/|[a-zA-Z0-9._/-]+\\.html(?:#[\\w-]+)?$)/.test(item.href||"")?esc(item.href):"#"}">
+    if(item.kind==="available"){
+      const href=String(item.href||"");
+      const safeHref=(href.startsWith("pages/")||href.startsWith("https://")||href.startsWith("http://"))?esc(href):"#";
+      return `
+      <a class="work-card work-card--placeholder collection-card is-available" href="${safeHref}">
         <div class="work-image work-image--webmotion collection-card-art" aria-hidden="true"><span class="art-orbit"></span><span class="art-window"><i></i><i></i><i></i><b></b></span><span class="work-index">${number}</span><span class="collection-status">OPEN COLLECTION</span></div>
         <div class="collection-card-copy"><small>${esc(item.meta)}</small><strong>${esc(item.title)}</strong><p>${esc(item.desc)}</p><span class="collection-card-link">Explore details ↗</span></div>
       </a>`;
+    }
     return `
       <article class="work-card work-card--placeholder collection-card is-placeholder" aria-label="${esc(item.meta)} — not published">
         <div class="work-image work-image--future" aria-hidden="true"><span class="placeholder-folder-icon"><i></i></span><span class="work-index">${number}</span><span class="collection-status">IN THE WORKS</span><span class="placeholder-watermark">COMING<br>SOON</span></div>
