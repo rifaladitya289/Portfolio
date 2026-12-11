@@ -4,10 +4,10 @@ const DATA = {
     t:"WebMotion",
     type:"WEB DEVELOPMENT · DEVELOPER TOOL",
     d:"I built WebMotion as a focused workspace for previewing websites across screen sizes and recording the details that matter during a manual review.",
-    attribution:"A product by Gallagher's Studio",
+    attribution:"Personal project by Rifal Muhamad Aditya",
     live:"https://rifaladitya289.github.io/WebMotion/"
   }],
-  designs:[{t:"WebMotion Design",type:"PRODUCT INTERFACE · UI DESIGN",d:"A visual record of the WebMotion interface, its responsive layouts, and the tools that shape the review experience.",attribution:"A product by Gallagher's Studio"}],
+  designs:[{t:"WebMotion Design",type:"PRODUCT INTERFACE · UI DESIGN",d:"A visual record of the WebMotion interface, its responsive layouts, and the tools that shape the review experience.",attribution:"Personal project by Rifal Muhamad Aditya"}],
   showcase:[]
 };
 const SOCIAL_NOTE="";
