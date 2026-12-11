@@ -48,8 +48,8 @@ footer{padding:26px var(--page-pad) 36px;border-top:1px solid var(--line);color:
 #gsBrand{
   position:fixed;z-index:120;top:20px;left:clamp(18px,3vw,42px);
   display:flex;align-items:center;gap:10px;color:var(--ivory);
-  opacity:0;pointer-events:none;transform:translateY(-6px);
-  transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)
+  opacity:1;pointer-events:auto;transform:none;
+  transition:opacity .25s ease,transform .25s ease
 }
 #gsBrand.gs-brand-visible{opacity:1;pointer-events:auto;transform:none}
 #gsBrand svg{width:36px;height:36px;flex:0 0 36px;filter:drop-shadow(0 0 9px rgba(201,167,123,.16))}
